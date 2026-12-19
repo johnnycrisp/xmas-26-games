@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { enterFullscreen, exitFullscreen } from '../games/ui/fullscreen'
+import { useExpandedBoard } from '../games/ui/useExpandedBoard'
 import { useRouter } from 'vue-router'
 import '../games/ui/board.css'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
@@ -24,12 +24,13 @@ const popups = ref<number[]>([])
 let popupId = 0
 const best = ref(Number(localStorage.getItem('rory-best-points') ?? 0))
 const scene = ref<InstanceType<typeof SlopeScene>>()
-const board = ref<HTMLElement>()
 const router = useRouter()
 
-// Back to the home page (leaving full screen)
+// Once the game starts, the board stretches to fill the window
+const { expanded, expand } = useExpandedBoard()
+
+// Back to the home page
 function goHome() {
-  exitFullscreen()
   router.push('/')
 }
 const muted = ref(isMuted())
@@ -68,7 +69,7 @@ function toggleMute() {
 const keys = { up: false, left: false, right: false }
 
 function start() {
-  enterFullscreen(board.value) // the game fills the screen (Esc to leave)
+  expand() // the game stretches to fill the window
   unlock() // browsers only allow sound after a click or key press
   playMusic(upbeat) // keeps looping between runs; does nothing if already playing
   sfx.start()
@@ -144,7 +145,7 @@ onBeforeUnmount(() => {
 
 <template>
   <section class="rory">
-    <div ref="board" class="board game-board">
+    <div class="board game-board" :class="{ expanded }">
       <TresCanvas clear-color="#7fb6e6" :dpr="[1, 1.5]" power-preference="high-performance">
         <SlopeScene
           ref="scene"
@@ -170,7 +171,8 @@ onBeforeUnmount(() => {
 
       <Callout :callout="callout" />
 
-      <div class="game-controls">◀ ▶ carve · ▲ jump · Esc to leave full screen</div>
+      <div class="game-controls">◀ ▶ carve · ▲ jump</div>
+      <button class="exit-game" @click="goHome">Exit game</button>
 
       <div v-if="state !== 'playing'" class="overlay">
         <h2 v-if="state === 'over'">{{ hit === 'tree' ? 'Thwack! A tree!' : 'Bonk! A marmotte!' }}</h2>

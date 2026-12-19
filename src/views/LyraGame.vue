@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { enterFullscreen, exitFullscreen } from '../games/ui/fullscreen'
+import { useExpandedBoard } from '../games/ui/useExpandedBoard'
 import { useRouter } from 'vue-router'
 import '../games/ui/board.css'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
@@ -25,9 +25,11 @@ const scene = ref<InstanceType<typeof ForestScene>>()
 const board = ref<HTMLElement>()
 const router = useRouter()
 
-// Back to the home page (leaving full screen)
+// Once the game starts, the board stretches to fill the window
+const { expanded, expand } = useExpandedBoard()
+
+// Back to the home page
 function goHome() {
-  exitFullscreen()
   router.push('/')
 }
 const muted = ref(isMuted())
@@ -254,7 +256,7 @@ function runTimer() {
 }
 
 function start() {
-  enterFullscreen(board.value) // the game fills the screen (Esc to leave)
+  expand() // the game stretches to fill the window
   unlock() // browsers only allow sound after a click or key press
   playMusic(snowfall) // keeps looping between walks; does nothing if already playing
   startWind() // soft winter wind under the music
@@ -455,7 +457,7 @@ onBeforeUnmount(() => {
 
 <template>
   <section class="lyra">
-    <div ref="board" class="board game-board">
+    <div ref="board" class="board game-board" :class="{ expanded }">
       <TresCanvas clear-color="#dfe8ef" :dpr="[1, 1.5]" power-preference="high-performance">
         <ForestScene
           ref="scene"
@@ -468,7 +470,8 @@ onBeforeUnmount(() => {
         />
       </TresCanvas>
 
-      <div class="game-controls">▲ walk forwards · ▼ walk back · Esc to leave full screen</div>
+      <div class="game-controls">▲ walk forwards · ▼ walk back</div>
+      <button class="exit-game" @click="goHome">Exit game</button>
 
       <div class="hud">
         <span>⏱ {{ seconds.toFixed(1) }}s</span>

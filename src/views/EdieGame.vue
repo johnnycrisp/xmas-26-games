@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { enterFullscreen, exitFullscreen } from '../games/ui/fullscreen'
+import { useExpandedBoard } from '../games/ui/useExpandedBoard'
 import { useRouter } from 'vue-router'
 import '../games/ui/board.css'
 import { onBeforeUnmount, onMounted, ref } from 'vue'
@@ -40,12 +40,13 @@ const caught = ref(0)
 const timeLeft = ref(ROUND_SECONDS)
 const best = ref(Number(localStorage.getItem('edie-best-3d') ?? 0))
 const scene = ref<InstanceType<typeof FarmScene>>()
-const board = ref<HTMLElement>()
 const router = useRouter()
 
-// Back to the home page (leaving full screen)
+// Once the game starts, the board stretches to fill the window
+const { expanded, expand } = useExpandedBoard()
+
+// Back to the home page
 function goHome() {
-  exitFullscreen()
   router.push('/')
 }
 const muted = ref(isMuted())
@@ -60,7 +61,7 @@ const keys = { up: false, down: false, left: false, right: false }
 
 let timer = 0
 function start() {
-  enterFullscreen(board.value) // the game fills the screen (Esc to leave)
+  expand() // the game stretches to fill the window
   unlock() // browsers only allow sound after a click or key press
   playMusic(upbeat) // keeps looping between rounds; does nothing if already playing
   farmSfx.start()
@@ -148,7 +149,7 @@ onBeforeUnmount(() => {
 
 <template>
   <section class="edie">
-    <div ref="board" class="board game-board">
+    <div class="board game-board" :class="{ expanded }">
       <TresCanvas clear-color="#dde7f0" :dpr="[1, 1.5]" power-preference="high-performance">
         <FarmScene ref="scene" :keys="keys" :playing="state === 'playing'" @caught="onCaught" @mounted="onRidePony" />
       </TresCanvas>
@@ -167,7 +168,8 @@ onBeforeUnmount(() => {
       <div v-for="id in popups" :key="id" class="popup">+1</div>
       <Callout :callout="callout" />
 
-      <div class="game-controls">Arrow keys to run · try the ramp up to the coop · Esc to leave full screen</div>
+      <div class="game-controls">Arrow keys to run · try the ramp up to the coop</div>
+      <button class="exit-game" @click="goHome">Exit game</button>
 
       <div v-if="state !== 'playing'" class="overlay">
         <h2>{{ state === 'over' ? `You caught ${caught}!` : 'Chicken Catcher' }}</h2>

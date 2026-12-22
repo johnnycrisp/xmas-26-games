@@ -1,5 +1,5 @@
 /* Shared by the three games: the big-screen mode, the controls pinned bottom left,
-   and the Exit game button bottom right. */
+   and the Exit game button top right. */
 
 /* Once a game starts, the board stretches to fill the window, 1rem in from every
    edge with rounded corners (it's a 16:9 box on the page otherwise). The huge
@@ -16,12 +16,14 @@
   box-shadow: 0 0 0 100vmax #0b1424 !important;
 }
 
-/* A small button to leave the game and go back to the home page */
+/* A small button to leave the game and go back to the home page. Each game puts
+   it last in its HUD, so it sits top right next to the mute button. The HUD
+   ignores clicks, so the button turns them back on; the z-index keeps it above
+   the start and end screens. */
 .exit-game {
-  position: absolute;
-  right: 12px;
-  bottom: 10px;
+  position: relative;
   z-index: 3;
+  pointer-events: auto;
   padding: 6px 12px;
   border: none;
   border-radius: 999px;

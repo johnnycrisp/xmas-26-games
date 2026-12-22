@@ -84,18 +84,16 @@ const REINDEER_REPLY = {
 
 // ---- The snowman's riddle: get it right and he opens the palace's back gate ----
 const SNOWMAN_HELLO = "Well hello there, Lyra, and a merry Christmas! Welcome to the Very Nice Winter Palace. I'm the keeper of the gate. Answer my riddle and I'll let you through!"
-// The classic St Ives riddle: only the person telling it was going TO St Ives;
-// everyone they met was coming the other way
-const RIDDLE =
-  'As I was going to St Ives, I met a man with seven wives. Each wife had seven sacks, each sack had seven cats, each cat had seven kits. Kits, cats, sacks and wives: how many were going to St Ives?'
+// A towel soaks up the water as it dries you, so it gets wetter
+const RIDDLE = 'What gets wetter as it dries?'
 const RIDDLE_ANSWERS = [
-  { text: '1', right: true },
-  { text: 'Seven', right: false },
-  { text: '521', right: false },
-  { text: '2,800', right: false },
+  { text: 'A towel', right: true },
+  { text: 'A hairdryer', right: false },
+  { text: 'An umbrella', right: false },
+  { text: 'A puddle', right: false },
 ]
 const SNOWMAN_WRONG = "Hmm, not quite! Try again"
-const SNOWMAN_RIGHT = "Yes! Just one! Only I was going to St Ives. The gate is open, off you go!"
+const SNOWMAN_RIGHT = "Yes! A towel! The more it dries you, the wetter it gets. The gate is open, off you go!"
 const riddleChoices = ref([...RIDDLE_ANSWERS])
 const riddleWrong = ref<string[]>([]) // answers already tried
 const snowmanPhase = ref<'ask' | 'solved'>('ask')
@@ -471,7 +469,6 @@ onBeforeUnmount(() => {
       </TresCanvas>
 
       <div class="game-controls">▲ walk forwards · ▼ walk back</div>
-      <button class="exit-game" @click="goHome">Exit game</button>
 
       <div class="hud">
         <span>⏱ {{ seconds.toFixed(1) }}s</span>
@@ -481,6 +478,7 @@ onBeforeUnmount(() => {
         <button class="mute" :aria-label="muted ? 'Sound on' : 'Sound off'" @click="toggleMute">
           {{ muted ? '🔇' : '🔊' }}
         </button>
+        <button class="exit-game" @click="goHome">Exit game</button>
       </div>
 
       <div v-if="stop === 'reindeer'" class="question">

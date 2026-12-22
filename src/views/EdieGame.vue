@@ -162,6 +162,7 @@ onBeforeUnmount(() => {
           <button class="mute" :aria-label="muted ? 'Sound on' : 'Sound off'" @click="toggleMute">
             {{ muted ? '🔇' : '🔊' }}
           </button>
+          <button class="exit-game" @click="goHome">Exit game</button>
         </span>
       </div>
 
@@ -169,7 +170,6 @@ onBeforeUnmount(() => {
       <Callout :callout="callout" />
 
       <div class="game-controls">Arrow keys to run · try the ramp up to the coop</div>
-      <button class="exit-game" @click="goHome">Exit game</button>
 
       <div v-if="state !== 'playing'" class="overlay">
         <h2>{{ state === 'over' ? `You caught ${caught}!` : 'Chicken Catcher' }}</h2>

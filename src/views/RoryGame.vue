@@ -164,6 +164,7 @@ onBeforeUnmount(() => {
           <button class="mute" :aria-label="muted ? 'Sound on' : 'Sound off'" @click="toggleMute">
             {{ muted ? '🔇' : '🔊' }}
           </button>
+          <button class="exit-game" @click="goHome">Exit game</button>
         </span>
       </div>
 
@@ -172,7 +173,6 @@ onBeforeUnmount(() => {
       <Callout :callout="callout" />
 
       <div class="game-controls">◀ ▶ carve · ▲ jump</div>
-      <button class="exit-game" @click="goHome">Exit game</button>
 
       <div v-if="state !== 'playing'" class="overlay">
         <h2 v-if="state === 'over'">{{ hit === 'tree' ? 'Thwack! A tree!' : 'Bonk! A marmotte!' }}</h2>
